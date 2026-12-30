@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4f0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="V60 Timer">
+  <meta name="description" content="Tu asistente personal para preparar café en V60.">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <title>V60 · Preparación</title>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="V60, inicio"><span class="brand-mark">V</span><span>V60 <span class="brand-sub">· BREW TIMER</span></span></a>
+      <div class="top-actions"><button class="wake-pill" id="wakeToggle" type="button" aria-pressed="false" title="Mantener pantalla encendida"><span class="wake-dot"></span><span id="wakeLabel">Pantalla</span></button><button class="icon-button" id="themeToggle" type="button" aria-label="Cambiar apariencia" title="Cambiar apariencia">◐</button></div>
+    </header>
+
+    <section class="setup" id="setupView">
+      <div class="intro"><p class="eyebrow">TU RITUAL, A TU RITMO</p><h1>Prepara algo<br><em>extraordinario.</em></h1><p class="intro-copy">Elige tu receta, ajusta la cantidad y deja que el agua haga lo suyo.</p></div>
+      <div class="setup-grid">
+        <section class="panel recipe-panel" aria-labelledby="recipeHeading">
+          <div class="section-heading"><div><p class="eyebrow">RECETA</p><h2 id="recipeHeading">Forma de preparar</h2></div><button class="text-button" id="newRecipe" type="button">＋ Crear</button></div>
+          <span class="sr-only" id="recipeSelectLabel">Seleccionar receta</span><div class="recipe-picker"><button class="select-control recipe-trigger" id="recipeSelect" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="recipeSelectLabel recipeSelectedName"><span id="recipeSelectedName">Estándar 1:15</span><span class="select-chevron" aria-hidden="true">⌄</span></button><div class="recipe-menu hidden" id="recipeMenu" role="listbox" aria-labelledby="recipeSelectLabel"></div></div>
+          <div class="recipe-summary"><div><span class="meta-label">PROPORCIÓN</span><strong id="ratioSummary">1:15</strong></div><div><span class="meta-label">DURACIÓN</span><strong id="durationSummary">3:45</strong></div><button class="edit-link" id="editRecipe" type="button">Editar</button></div>
+          <div class="pours-preview" id="poursPreview"></div>
+        </section>
+        <section class="panel dose-panel" aria-labelledby="doseHeading">
+          <div class="section-heading"><div><p class="eyebrow">TU DOSIS</p><h2 id="doseHeading">Ajusta el agua</h2></div></div>
+          <div class="water-control"><button class="stepper" id="waterDown" type="button" aria-label="Restar 10 ml">−</button><label class="water-value"><input id="waterInput" type="number" min="50" max="1500" step="10" value="300" inputmode="numeric"><span>ml de agua</span></label><button class="stepper" id="waterUp" type="button" aria-label="Sumar 10 ml">＋</button></div>
+          <div class="coffee-result"><div><span class="meta-label">CAFÉ MOLIDO</span><strong><span id="coffeeGrams">20.0</span><small> g</small></strong></div><span class="bean-mark" aria-hidden="true">◒</span></div>
+          <button class="primary-button start-button" id="startBrew" type="button"><span>Comenzar preparación</span><span aria-hidden="true">↗</span></button>
+        </section>
+      </div>
+      <footer class="quiet-footer">Un buen café empieza con calma.</footer>
+    </section>
+
+    <section class="brew-view hidden" id="brewView" aria-live="polite">
+      <div class="brew-clock panel">
+        <div class="brew-topline"><button class="back-button" id="backToSetup" type="button">← <span>Receta</span></button><span class="brew-recipe-name" id="brewRecipeName">Estándar</span></div>
+        <div class="clock-content"><p class="eyebrow">TIEMPO TRANSCURRIDO</p><div class="timer" id="elapsed">0:00</div><div class="countdown-wrap"><span class="countdown-label">SIGUIENTE VERTIDO EN</span><strong class="countdown" id="countdown">—</strong></div></div>
+        <div class="progress-track" aria-label="Progreso de preparación"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="brew-controls"><button class="primary-button" id="pauseBrew" type="button">Ⅱ <span>Pausar</span></button><button class="secondary-button" id="resetBrew" type="button">↺ <span>Reiniciar</span></button></div>
+      </div>
+      <div class="brew-detail">
+        <div class="step-card panel"><div class="step-kicker"><span class="live-pip"></span><span id="stepKicker">PASO 1 DE 5</span></div><p class="scale-caption">META EN BÁSCULA</p><p class="scale-target"><strong id="scaleTarget">60 ml</strong></p><p class="step-action" id="stepAction">Vierte <strong>60 ml</strong></p><div class="step-divider"></div><p class="next-label">DESPUÉS</p><p class="next-action" id="nextAction">En 45 s · vierte 60 ml</p></div>
+        <div class="brew-note"><span>✳</span><p id="brewNote">Vierte en círculos suaves desde el centro hacia afuera.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="recipeDialog" class="recipe-dialog">
+    <form id="recipeForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">RECETA PERSONAL</p><h2 id="dialogTitle">Crear receta</h2></div><button class="icon-button close-dialog" type="button" aria-label="Cerrar">×</button></div>
+      <label class="field-label">Nombre<input name="name" required maxlength="32" placeholder="Mi V60"></label>
+      <div class="field-row"><label class="field-label">Ratio 1 :<input name="ratio" type="number" min="8" max="25" step="0.1" value="15" required></label><label class="field-label">Agua base (ml)<input name="water" type="number" min="50" max="1500" step="10" value="300" required></label></div>
+      <div class="field-label finish-time-label">Tiempo final</div><div class="field-row finish-time-row"><label class="field-label">Minutos<input name="finishMinutes" type="number" min="0" max="15" step="1" value="3" inputmode="numeric" required></label><label class="field-label">Segundos<input name="finishSeconds" type="number" min="0" max="59" step="1" value="30" inputmode="numeric" required></label></div><small class="finish-hint">Momento en que termina la extracción, después del último vertido.</small>
+      <div class="field-label pours-label">Vertidos <button class="text-button" id="addPour" type="button">＋ Añadir</button></div><div id="pourEditor" class="pour-editor"></div>
+      <div class="dialog-actions"><button class="delete-button hidden" id="deleteRecipe" type="button">Eliminar</button><button class="primary-button" type="submit">Guardar receta</button></div>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
